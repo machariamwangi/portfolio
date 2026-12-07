@@ -33,7 +33,10 @@ export default function HomeSections({ profile, projects, posts }) {
               portals, online shops, and an automotive parts catalogue.
             </p>
             <p>
-              I enjoy following a problem through the whole product. That might mean simplifying a
+              {profile.currentRole
+                ? `As ${profile.currentRole.role} at ${profile.currentRole.company}, I guide projects from planning through deployment. `
+                : 'I enjoy following a problem through the whole product. '}
+              That might mean simplifying a
               React or Angular screen, tracing a request through a C# service, tuning a SQL query,
               or testing a release before it reaches users.
             </p>

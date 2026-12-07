@@ -9,11 +9,11 @@ const profileNavigation = [
   ['Contact', 'contact'],
 ];
 
-function PageIntro({ eyebrow, title, description }) {
+function PageIntro({ id, eyebrow, title, description }) {
   return (
     <header className="page-hero container">
       <p className="eyebrow">{eyebrow}</p>
-      <h1>{title}</h1>
+      <h1 id={id}>{title}</h1>
       <p>{description}</p>
     </header>
   );
@@ -48,9 +48,15 @@ function AboutPage({ profile }) {
   return (
     <>
       <PageIntro
+        id="person"
         eyebrow="Behind the work"
-        title={`Hello, I’m ${profile.name.split(' ')[0]}.`}
-        description="Software engineer. Curious builder. Always learning."
+        title={`Hello, I’m ${profile.name}.`}
+        description={
+          <>
+            I’m a software engineer based in {profile.location}.
+            {profile.currentRole && ` I’m the ${profile.currentRole.role} at ${profile.currentRole.company}.`}
+          </>
+        }
       />
       <ProfileSidebar current="about">
         <div className="prose">
@@ -64,10 +70,10 @@ function AboutPage({ profile }) {
           {profile.biography.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}
-          <h2>Across the stack</h2>
           <p>
-            I work with C# and .NET on the backend, React and Angular on the frontend, and the tools that
-            bring them together. I care about making products understandable, useful, and dependable.
+            You can explore the <Link href="/building/">projects I’ve worked on</Link> or find my
+            code on <a href={profile.github} rel="me">GitHub</a> and my professional profile on{' '}
+            <a href={profile.linkedin} rel="me">LinkedIn</a>.
           </p>
           <h2>Let’s make something useful</h2>
           <p>If you have a project in mind or want to compare notes, I’d like to hear from you.</p>

@@ -25,7 +25,8 @@ export default function Article({ profile, post, related }) {
       description={post.description}
       current={post.url}
       cover={post.cover}
-      article
+      coverAlt={post.coverAlt}
+      post={post}
     >
       <ArticlePage profile={profile} post={post} posts={related} />
     </Layout>

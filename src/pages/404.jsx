@@ -12,6 +12,7 @@ export default function NotFound({ profile }) {
     <Layout
       profile={profile}
       current="/404.html"
+      noindex
       title="Page not found"
       description="This page could not be found."
     >

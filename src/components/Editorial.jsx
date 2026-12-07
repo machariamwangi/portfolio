@@ -405,7 +405,7 @@ export function ArticlePage({ post, posts, profile }) {
           <div className="byline">
             <img src={portrait} alt="" width="42" height="42" />
             <div>
-              <Link href="/about/">{profile.name}</Link>
+              <Link href="/about/" rel="author">{profile.name}</Link>
               <span>
                 <time dateTime={post.date}>{dateLabel(post.date)}</time>
                 {post.updated > post.date && (

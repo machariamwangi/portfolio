@@ -9,9 +9,8 @@
   "linkedin": "https://www.linkedin.com/in/elijah-mwangi-531943121/",
   "cv": "https://drive.google.com/file/d/1LJNm0g_OHpMzsRpKU9DPWko7u7c5uzny/view",
   "biography": [
-    "I'm a software engineer based in Nairobi, Kenya. I enjoy working across a product, connecting clear interfaces with the systems and services that make them work.",
-    "My experience spans .NET and C# backend development, React and Angular interfaces, and applications for finance, education, commerce, and business operations.",
-    "This is a home for the projects I've worked on and the things I learn along the way."
+    "I enjoy working across a product, connecting the screens people use with the systems and services that make them work.",
+    "My experience spans .NET and C# backend development, React and Angular interfaces, and applications for finance, education, commerce, and business operations."
   ],
   "skills": [
     {
@@ -66,6 +65,7 @@
     {
       "role": "Lead Engineer",
       "company": "Kamsware LTD",
+      "current": true,
       "period": "April 2024 – Present",
       "description": "I lead the engineering team at Kamsware, guide software architecture decisions, and see projects through from planning to deployment."
     },

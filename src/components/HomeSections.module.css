@@ -17,7 +17,6 @@
 .about,
 .sections > :global(.notebook-section) {
   background: var(--deep);
-  border-block: 1px solid var(--border);
   margin: 0;
 }
 

@@ -6,7 +6,11 @@ import { articleDiagrams } from '../../scripts/article-diagrams.mjs';
 const content = path.join(process.cwd(), 'src', 'content');
 
 export const profileSections = {
-  about: ['About me', (profile) => `Meet ${profile.name}, a software engineer in ${profile.location}.`],
+  about: [
+    'About me',
+    ({ name, location }) =>
+      `Meet ${name}, a software engineer based in ${location}. Read about his work in finance, education, commerce, and industrial software.`,
+  ],
   tools: ['Tools', () => 'The languages, frameworks, and tools I work with.'],
   'my-career': [
     'Career milestones',
@@ -20,8 +24,14 @@ export const profileSections = {
 };
 
 export function describePages(profile) {
+  const { name, location, currentRole } = profile;
+  const position = currentRole ? ` He works as ${currentRole.role} at ${currentRole.company}.` : '';
   return [
-    { url: '/', title: '', description: profile.intro },
+    {
+      url: '/',
+      title: '',
+      description: `${name} is a software engineer based in ${location}.${position} Explore his projects and Engineering Notebook.`,
+    },
     {
       url: '/building/',
       title: 'Building',
@@ -47,6 +57,7 @@ async function loadContent() {
     fs.readFile(path.join(content, 'projects.json'), 'utf8').then(JSON.parse),
     readPosts(path.join(content, 'posts')),
   ]);
+  profile.currentRole = profile.experience.find((role) => role.current === true) || null;
   const pages = describePages(profile);
   const articles = posts.map((post) => ({ ...post, diagramGraph: articleDiagrams[post.slug] || null }));
   const summaries = posts.map(({ body, toc, diagram, ...summary }) => summary);

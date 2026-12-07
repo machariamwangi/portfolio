@@ -125,6 +125,40 @@ test('source content and Markdown drafts are never copied to the public output',
   }
 });
 
+test('the exported profile and published articles identify the same author before JavaScript runs', async () => {
+  async function readSchema(filename) {
+    const html = await read(filename);
+    const scripts = [...html.matchAll(/<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, 1, filename);
+    return JSON.parse(scripts[0][1]);
+  }
+  const profile = JSON.parse(await fs.readFile(path.join(contentDirectory, 'profile.json'), 'utf8'));
+  const currentRole = profile.experience.find(role => role.current);
+  const site = await readSchema('index.html');
+  const about = await readSchema('about/index.html');
+  const person = about.mainEntity;
+  assert.equal(site['@type'], 'WebSite');
+  assert.equal(about['@type'], 'ProfilePage');
+  assert.equal(about.url, new URL('about/', site.url).href);
+  assert.deepEqual(site.author, person);
+  assert.equal(person['@type'], 'Person');
+  assert.equal(person.name, profile.name);
+  assert.equal(person.url, about.url);
+  assert.equal(person.workLocation.name, profile.location);
+  assert.equal(person.worksFor?.name, currentRole?.company);
+  assert.deepEqual(person.sameAs, [profile.github, profile.linkedin]);
+  for (const post of publishedPosts) {
+    const article = await readSchema(`writing/${post.slug}/index.html`);
+    assert.equal(article['@type'], 'BlogPosting');
+    assert.equal(article.author['@id'], person['@id']);
+    assert.equal(article.author.url, about.url);
+    assert.equal(article.headline, post.title);
+    assert.equal(article.mainEntityOfPage, new URL(post.url, site.url).href);
+    assert.equal(article.datePublished, post.date);
+    assert.equal(article.dateModified, post.updated);
+  }
+});
+
 test('sitemap and RSS contain only generated routes and published articles', async () => {
   const sitemap = await read('sitemap.xml');
   const feed = await read('feed.xml');
@@ -134,10 +168,14 @@ test('sitemap and RSS contain only generated routes and published articles', asy
   const search = JSON.parse(await read('search.json'));
   assert.deepEqual(new Set(locations.map(url => url.pathname)), new Set(search.map(entry => entry.url)));
   assert.equal(new Set(locations.map(url => url.href)).size, locations.length, 'Sitemap entries must be unique');
+  const robots = await read('robots.txt');
+  assert.match(robots, /User-agent: \*\r?\nAllow: \/\r?\nDisallow: \/admin\//);
+  assert.ok(robots.includes(`Sitemap: ${locations[0].origin}/sitemap.xml`));
   for (const url of locations) {
     assert.ok(['http:', 'https:'].includes(url.protocol));
     const document = path.join(output, decodeURIComponent(url.pathname), 'index.html');
-    assert.ok((await fs.stat(document)).isFile(), `Sitemap route must exist: ${url.pathname}`);
+    const html = await fs.readFile(document, 'utf8');
+    assert.ok(html.includes(`rel="canonical" href="${url.href}"`), `Canonical must match sitemap: ${url.pathname}`);
   }
   assert.match(feed, /^<\?xml[^>]*>\s*<rss\b/);
   assert.match(feed, /<channel>.*<\/channel><\/rss>$/s);
