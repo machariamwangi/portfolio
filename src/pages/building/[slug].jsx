@@ -20,6 +20,8 @@ export default function Project({ profile, project }) {
       title={project.title}
       description={project.description}
       current={`/building/${project.slug}/`}
+      cover={project.image}
+      coverAlt={project.imageAlt || project.title}
     >
       <ProjectPage project={project} />
     </Layout>

@@ -1,13 +1,9 @@
-import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icons';
+import PageHead from './PageHead';
 
-const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://elijahmwangi.net').replace(
-  /\/$/,
-  ''
-);
 const NAVIGATION = [
   ['Home', '/'],
   ['About', '/about/'],
@@ -62,7 +58,9 @@ export default function Layout({
   title = '',
   description,
   cover,
-  article = false,
+  coverAlt,
+  post,
+  noindex = false,
   featuredArticle,
 }) {
   const router = useRouter();
@@ -84,10 +82,6 @@ export default function Layout({
   const [query, setQuery] = useState('');
   const [entries, setEntries] = useState([]);
   const [searchStatus, setSearchStatus] = useState('idle');
-  const fullTitle = title ? `${title} · ${profile.name}` : `${profile.name} — ${profile.role}`;
-  const pageDescription = description || profile.intro;
-  const canonical = `${SITE_URL}${pathname}`;
-  const imageUrl = new URL(cover || '/images/elijah-macharia-profile.jpg', `${SITE_URL}/`).href;
 
   const applyTheme = useCallback((preference) => {
     const nextTheme = preference === 'light' || preference === 'dark' ? preference : defaultTheme;
@@ -335,25 +329,10 @@ export default function Layout({
 
   return (
     <>
-      <Head>
-        <title>{fullTitle}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" key="viewport" />
-        <meta name="description" content={pageDescription} key="description" />
-        <link rel="canonical" href={canonical} key="canonical" />
-        <meta property="og:title" content={fullTitle} key="og:title" />
-        <meta property="og:description" content={pageDescription} key="og:description" />
-        <meta property="og:type" content={article ? 'article' : 'website'} key="og:type" />
-        <meta property="og:url" content={canonical} key="og:url" />
-        <meta property="og:image" content={imageUrl} key="og:image" />
-        <meta name="twitter:card" content="summary_large_image" key="twitter:card" />
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title={`${profile.name} — Writing`}
-          href="/feed.xml"
-          key="feed"
-        />
-      </Head>
+      <PageHead
+        profile={profile} pathname={pathname} title={title} description={description}
+        cover={cover} coverAlt={coverAlt} post={post} noindex={noindex}
+      />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
